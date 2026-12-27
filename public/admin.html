@@ -1,0 +1,154 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صمود | إدارة المتجر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#222a20;font:16px/1.65 Arial,Tahoma,sans-serif}header{background:#283220;color:white;padding:18px 5%;display:flex;align-items:center;gap:20px}header img{width:108px;filter:brightness(0) invert(1);margin-left:auto}a{color:inherit}main{width:min(92%,1100px);margin:4vh auto}button,input,select,textarea{font:inherit;border-radius:7px;padding:10px 14px;border:1px solid #d6d9ce;background:white;color:inherit;max-width:100%}button{cursor:pointer;background:#364528;color:white;border:0}button:hover{background:#8c342a}input,textarea,select{display:block;width:100%;margin-top:4px}label{display:block;font-size:14px;font-weight:600}input[type=checkbox]{width:auto;display:inline;accent-color:#364528}form{display:grid;gap:15px}#login,#recover{max-width:460px;margin:10vh auto;background:#fff;padding:32px;border-top:5px solid #973e30}h1,h2,p{margin:0}p,small{color:#636955}.top,.bar,.item{display:flex;align-items:center;gap:14px}.top{justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}.bar{margin:22px 0}.bar select{width:35%}.item{background:white;padding:14px;border-bottom:1px solid #e7e7df}.item img{width:72px;aspect-ratio:1;object-fit:cover;border-radius:6px}.info{flex:1;overflow-wrap:anywhere}.info b{display:block;text-align:right}.item button,#exit,.light{background:#e6ebdd;color:#273420}.item button:hover{background:#ccd7bd}.off{opacity:.63}.off small{color:#923327}dialog{border:0;border-radius:12px;padding:26px;width:min(94%,690px);max-height:92dvh;color:inherit}dialog::backdrop{background:#131a12a0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.save{position:sticky;bottom:0;background:white;padding:8px 0;display:flex;gap:14px;align-items:center}.error{color:#973427;font-weight:bold}#stats{background:#e6ebdd;padding:16px;border-radius:7px;font-weight:bold}.notice{margin-top:16px;font-size:14px}body:has(dialog[open]){overflow:hidden}[hidden]{display:none!important}@media(max-width:550px){.item img{width:48px}.item{padding:10px;gap:8px}.info{font-size:13px}.bar{display:grid;gap:4px}.bar select{width:100%}header{gap:10px;font-size:13px}header img{width:78px}dialog{padding:17px}.pair{gap:7px}input,select,textarea{font-size:16px;min-width:0}label{min-width:0}}
+#mail{background:white;padding:14px 18px;margin-top:18px;border-radius:8px}summary{cursor:pointer;font-weight:bold;color:#364528}#mail form,#verify{display:grid;gap:14px;margin-top:15px;max-width:520px}#mail a{text-decoration:underline}#feedback,#delivery{color:#803126;font-size:14px}#forgot{background:none;color:#803126;text-decoration:underline;padding:4px}#pin,#linkPin{letter-spacing:.4em;text-align:center}</style>
+<header><img src="/logo.png" alt="صمود"><a href="/" target="_blank" rel="noopener">عرض المتجر ↗</a><button hidden id="exit">خروج</button></header>
+<main>
+<form id="login" hidden autocomplete="on"><h1>إدارة صمود</h1><p id="hint"></p><label id="setup" hidden>رمز التهيئة من إعدادات Vercel<input id="code" dir="ltr" autocomplete="off"></label><label>البريد الإلكتروني<input id="email" name="email" dir="ltr" type="email" required maxlength="254" placeholder="name@example.com" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>كلمة المرور<input name="password" id="pw" dir="ltr" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label><button id="enter">تسجيل الدخول</button><button type="button" id="forgot" hidden>نسيت كلمة المرور؟</button><span class="error" id="warning" role="alert"></span></form>
+<form id="recover" hidden>
+<h2>استعادة كلمة المرور</h2>
+<label>البريد الإلكتروني المسجّل<input id="recipient" type="email" dir="ltr" required autocomplete="username"></label>
+<button id="requestPin">إرسال رمز التحقق</button>
+<div hidden id="verify">
+<label>رمز التحقق<input id="pin" dir="ltr" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+<label>كلمة مرور جديدة<input id="newPw" type="password" dir="ltr" autocomplete="new-password" minlength="12" maxlength="128" placeholder="12 حرفًا على الأقل"></label>
+<button>حفظ كلمة المرور</button>
+<button class="light" id="again" type="button">إعادة إرسال الرمز</button>
+</div>
+<p id="feedback" role="status"></p><button type="button" class="light" id="back">العودة إلى تسجيل الدخول</button>
+</form>
+<section hidden id="admin"><div class="top"><h1>كتالوج المنتجات</h1><button id="add">＋ إضافة منتج</button></div><div id="stats"></div><details id="mail"><summary>إعداد بريد الاسترجاع</summary>
+<form id="connect" autocomplete="off">
+<p>أنشئ <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">مفتاح إرسال في Resend</a> بنفس بريد الإدارة المبيّن أدناه. للإرسال من نطاق موثّق أدخل عنوان المرسل، وإلا اتركه فارغًا.</p>
+<b id="destination" dir="ltr"></b>
+<label>مفتاح الإرسال الخاص<input id="mailKey" type="password" autocomplete="off" dir="ltr" placeholder="re_…" required></label>
+<label>عنوان المرسل (اختياري)<input id="sender" type="email" dir="ltr" placeholder="onboarding@resend.dev"></label>
+<small>بعد التأكيد يُحفظ المفتاح على جهاز الخادم في مجلد private. لا تشارك هذا المجلد.</small>
+<button>إرسال رمز الربط</button></form>
+<form id="confirm" hidden><label>رمز الربط المرسل إلى بريدك<input id="linkPin" dir="ltr" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label><button>تأكيد الربط</button><button type="button" class="light" id="retry">العودة للإعداد</button></form>
+<p id="delivery" role="status"></p></details>
+<p class="notice">تظهر التعديلات في المتجر بعد تحديث الصفحة. الأسعار والطلبات على موقع الدفع الخارجي تبقى كما هي.</p>
+<div class="bar"><input id="query" type="search" placeholder="ابحث باسم المنتج أو رقمه" aria-label="بحث"><select id="filter" aria-label="تصفية حسب القسم"></select></div><div id="list"></div></section>
+</main>
+<dialog id="editor"><form id="edit"><h2 id="heading"></h2>
+<label>اسم المنتج<input name="n" required maxlength="120" dir="auto"></label>
+<label>التصنيف<select name="category"></select></label>
+<label>الوصف<textarea name="desc" rows="3" maxlength="6000" dir="auto"></textarea></label>
+<div class="pair"><label>السعر الأسترالي AUD<input type="number" name="AU" min=".01" step=".01" required></label><label>قبل الخصم AUD<input type="number" name="reg" min=".01" step=".01"></label><label>أمريكا USD<input name="US" type="number" min=".01" step=".01"></label><label>أوروبا EUR<input name="EU" type="number" min=".01" step=".01"></label></div>
+<small>إذا تركت سعر المنطقة فارغًا، يعرض المتجر السعر الأسترالي مع اسم العملة.</small>
+<label>رابط المنتج على somoud.shop<input name="url" type="url" required dir="ltr" placeholder="https://somoud.shop/index.php/product/..."></label>
+<label>صورة الغلاف (حتى 3 ميغابايت)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="pair"><label><input type="checkbox" name="featured"> عرض ضمن المختارات</label><label><input type="checkbox" name="hidden"> إخفاء من المتجر</label></div>
+<div class="save"><button>حفظ التعديلات</button><button type="button" class="light" id="cancel">إلغاء</button><small class="error" role="alert" id="err"></small></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id), f=$('edit').elements
+let db,id=0
+async function api(path,data){
+ const res=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ if(res.status===401&&path!=='login'&&path!=='shop'){location.reload();throw Error()}
+ if(!res.ok&&!(path==='shop'&&res.status===401))throw Error(({401:'تحقق من البريد الإلكتروني وكلمة المرور.'+($('setup').hidden?'':' وتأكد من رمز التهيئة.'),409:'تغيّر الكتالوج. حدّث الصفحة ثم أعد التعديل.',429:'انتظر دقيقة قبل المحاولة مرة أخرى.'})[res.status]||'راجع الاسم والأسعار والرابط وصيغة الصورة.')
+ return res.json()
+}
+const opt=(s,v)=>s.add(new Option(v,v))
+async function load(){
+ db=await api('shop')
+ if(!db.items){
+ $('forgot').hidden=db.setup||db.bind; $('login').hidden=false;$('setup').hidden=!db.setup;$('code').required=db.setup
+ $('hint').textContent=db.setup?'أدخل رمز التهيئة لمرة واحدة، ثم سجّل بريدك الإلكتروني واختر كلمة مرور من 12 حرفًا على الأقل.':db.bind?'أدخل البريد الذي تريد ربطه بالحساب وكلمة المرور الحالية.':'أدخل بريدك الإلكتروني وكلمة المرور.'
+ $('enter').textContent=db.setup?'إنشاء حساب الإدارة والدخول':db.bind?'ربط البريد والدخول':'تسجيل الدخول'
+ if(db.setup)$('pw').autocomplete='new-password'
+ return
+ }
+ $('login').hidden=true;$('admin').hidden=$('exit').hidden=false
+ $('destination').textContent=db.email
+ $('mail').querySelector('summary').textContent=db.mailReady?'بريد الاسترجاع مفعّل':'إعداد بريد الاسترجاع'
+ $('connect').hidden=db.managed
+ if(db.managed)$('delivery').textContent='إعدادات البريد مُدارة من Vercel عبر RESEND_API_KEY و SOMOUD_FROM.'
+ if(!f.category.length){opt($('filter'),'كل الأقسام');db.available.forEach(c=>{opt(f.category,c);opt($('filter'),c)})}
+ render()
+}
+function render(){
+ const q=$('query').value.toLowerCase().trim(),items=db.items.filter(x=>(x.n+' '+x.id).toLowerCase().includes(q)&&(!$('filter').selectedIndex||$('filter').value===x.category))
+ $('stats').textContent='إجمالي المنتجات '+db.items.length+'　 ·　 المعروض في المتجر '+db.items.filter(x=>!x.hidden).length+'　 ·　 نتائج البحث '+items.length
+ $('list').replaceChildren()
+ for(const x of items){
+ const row=document.createElement('div');row.className='item'+(x.hidden?' off':'')
+ row.innerHTML='<img loading="lazy" alt=""><div class="info"><b dir="auto"></b><small></small></div><button>تعديل</button>'
+ row.querySelector('img').src='/'+x.pics[0]
+ row.querySelector('b').textContent=x.n
+ row.querySelector('small').textContent=[x.category,x.rates.AU+' AUD',x.featured?'مميّز':'',x.hidden?'مخفي':''].filter(Boolean).join('　·　')
+ row.querySelector('button').onclick=()=>openEdit(x)
+ $('list').append(row)
+ }
+ if(!items.length)$('list').textContent='لا توجد منتجات مطابقة.'
+}
+function openEdit(x){
+ $('edit').reset();id=x?.id||0;$('err').textContent='';$('heading').textContent=id?'تعديل المنتج رقم '+id:'إضافة منتج';f.photo.required=!id
+ if(x){
+ for(const key of ['n','desc','url','category'])f[key].value=x[key]
+ for(const k of ['AU','US','EU'])f[k].value=x.rates[k]??''
+ f.reg.value=x.reg>x.rates.AU?x.reg:''
+ for(const k of ['hidden','featured'])f[k].checked=x[k]
+ }
+ $('editor').showModal();$('editor').scrollTop=0
+}
+$('edit').onsubmit=async e=>{
+ e.preventDefault()
+ try{
+ const file=f.photo.files[0];let photo
+ if(file){if(file.size>3000000)throw Error('حجم الصورة أكبر من المسموح.');photo=await new Promise((ok,no)=>{let r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)})}
+ if(f.reg.value&&+f.reg.value<+f.AU.value)throw Error('سعر ما قبل الخصم أقل من السعر الحالي.')
+ await api('save',{id,revision:db.revision,n:f.n.value,desc:f.desc.value,category:f.category.value,rates:{AU:+f.AU.value,US:+f.US.value||null,EU:+f.EU.value||null},reg:+f.reg.value||null,url:f.url.value,hidden:f.hidden.checked,featured:f.featured.checked,photo})
+ $('editor').close();await load()
+ }catch(e){$('err').textContent=e.message}
+}
+$('login').onsubmit=async e=>{e.preventDefault();try{await api('login',{email:$('email').value.trim(),password:$('pw').value,code:$('code').value.trim()});$('login').reset();await load()}catch(e){$('warning').textContent=e.message}}
+$('exit').onclick=async()=>{await api('logout',{});location.reload()}
+$('cancel').onclick=()=>$('editor').close()
+$('add').onclick=()=>openEdit()
+$('query').oninput=$('filter').onchange=render
+load().catch(()=>{document.querySelector('main').textContent='تعذّر تحميل لوحة الإدارة. تحقّق من اتصال Supabase وإعدادات التهيئة في Vercel.'})
+async function mailAction(path,body,id,done){
+ const out=$(id)
+ out.textContent='لحظة من فضلك…'
+ try{
+  const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  if(!r.ok){out.textContent=({400:'راجع البيانات المدخلة.',401:'انتهت الجلسة. حدّث الصفحة.',422:'الرمز غير صحيح أو منتهي الصلاحية. اطلب رمزًا جديدًا بعد خمس محاولات.',429:'انتظر دقيقة بين الرسائل. الحد خمس رسائل في الساعة.',502:'تعذّر إرسال الرسالة. راجع الاتصال ومفتاح Resend وصلاحية عنوان المرسل.',503:'لم يُربط بريد الاسترجاع بعد. يجب ضبط إعدادات الإرسال في Vercel.'})[r.status]||'تعذّر إتمام الطلب.';return}
+  out.textContent='';done()
+ }catch{out.textContent='تعذّر الاتصال بالخادم.'}
+}
+$('forgot').onclick=()=>{
+ $('login').hidden=true;$('recover').hidden=false;$('recipient').value=$('email').value;$('recipient').focus()
+}
+$('back').onclick=()=>location.reload()
+function requestPin(){
+ mailAction('forgot',{email:$('recipient').value},'feedback',()=>{
+  $('feedback').textContent='إذا كان البريد مسجّلًا، راجع صندوق الوارد والبريد غير المرغوب فيه. استخدم آخر رمز خلال 10 دقائق.'
+  $('recipient').readOnly=true;$('requestPin').hidden=$('requestPin').disabled=true;$('verify').hidden=false
+  $('pin').required=$('newPw').required=true;$('pin').value='';$('pin').focus()
+ })
+}
+$('again').onclick=requestPin
+$('recover').onsubmit=e=>{
+ e.preventDefault()
+ if($('verify').hidden)return requestPin()
+ mailAction('reset',{email:$('recipient').value,pin:$('pin').value,password:$('newPw').value},'feedback',()=>{
+  $('email').value=$('recipient').value;$('pw').value='';$('recover').reset();$('recover').hidden=true;$('login').hidden=false
+  $('warning').textContent='';$('hint').textContent='تم تغيير كلمة المرور. سجّل الدخول من جديد.'
+  $('recipient').readOnly=$('requestPin').hidden=$('requestPin').disabled=$('pin').required=$('newPw').required=false;$('verify').hidden=true;$('pw').focus()
+ })
+}
+$('connect').onsubmit=e=>{
+ e.preventDefault()
+ mailAction('connect-mail',{key:$('mailKey').value,from:$('sender').value},'delivery',()=>{
+  $('mailKey').value='';$('connect').hidden=true;$('confirm').hidden=false;$('linkPin').focus();$('delivery').textContent='أدخل الرمز خلال 10 دقائق لتفعيل الاسترجاع.'
+ })
+}
+$('retry').onclick=()=>{$('confirm').hidden=true;$('connect').hidden=false;$('delivery').textContent=''}
+$('confirm').onsubmit=e=>{
+ e.preventDefault()
+ mailAction('confirm-mail',{pin:$('linkPin').value},'delivery',()=>location.reload())
+}
+</script></html>
+
+
