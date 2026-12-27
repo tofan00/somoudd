@@ -1,0 +1,10 @@
+begin;
+create schema if not exists somoud;
+revoke all on schema somoud from public;
+create table if not exists somoud.store(id integer primary key check(id=1), value jsonb not null);
+insert into somoud.store values (1,'{}') on conflict do nothing;
+create table if not exists somoud.images(name text primary key, bytes bytea not null);
+alter table somoud.store enable row level security;
+alter table somoud.images enable row level security;
+revoke all on all tables in schema somoud from public;
+commit;
