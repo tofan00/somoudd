@@ -115,7 +115,7 @@ function shop(g){closeMenus();modal.close();section=g;render();$('heading').focu
 function panel(s){$('inside').innerHTML='<div class="panel">'+s+'</div>';openPanel()}
 function openPanel(){if(!modal.open)modal.showModal();modal.scrollTop=0}
 modal.onclick=e=>{if(e.target===modal)modal.close()}
-function chooseMarket(){panel('<h2>Country / Region</h2><select aria-label="Country or region" id="region">'+Object.entries(pricing).map(([k,p])=>'<option value="'+k+'" '+(market===k?'selected':'')+'>'+p.name+' ('+p.currency+')</option>').join('')+'</select><p>Items without a regional price show the original Australian price. Checkout is on Somoud in AUD and prices may differ.</p><button class="cta dark" id="apply">Apply</button>');$('apply').onclick=()=>{market=$('region').value;localStorage.setItem('somoudMarket',market);render();modal.close()}}
+function chooseMarket(){panel('<h2>Country / Region</h2><select aria-label="Country or region" id="region">'+Object.entries(pricing).map(([k,p])=>'<option value="'+k+'" '+(market===k?'selected':'')+'>'+p.name+' ('+p.currency+')</option>').join('')+'</select><p>Items without a regional price show the original Australian price. Online checkout uses the published USD price.</p><button class="cta dark" id="apply">Apply</button>');$('apply').onclick=()=>{market=$('region').value;localStorage.setItem('somoudMarket',market);render();modal.close()}}
 const sections={
  All:['Clothing','Accessories','Tatreez'],
  Clothing:['Hoodies','T-Shirts'],
@@ -152,7 +152,7 @@ function setupMenus(parent,desktop){
  }
  })
 }
-function showMenu(){closeMenus();panel('<h2>Somoud</h2><div id="mobileLinks"></div><a href="https://somoud.shop/index.php/contact-us/">Contact Us</a>');setupMenus($('mobileLinks'),false)}
+function showMenu(){closeMenus();panel('<h2>Somoud</h2><div id="mobileLinks"></div>');setupMenus($('mobileLinks'),false)}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dropdown'))closeMenus()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.dropdown[open]');if(d){e.preventDefault();closeMenus();d.querySelector('summary').focus()}}})
 setupMenus(document.querySelector('nav'),true)
@@ -160,7 +160,7 @@ setupMenus(document.querySelector('nav'),true)
 function saved(){panel('<h2>Wishlist</h2><div id="savedItems" class="grid">'+(likes.length?grid(catalog.filter(x=>likes.includes(x.id))):'<p>Your wishlist is empty.</p>')+'</div>')}
 function searchSite(){panel('<h2>Search</h2><input type="search" id="query" placeholder="Search products" aria-label="Search products"><div class="grid" id="results"></div>');let q=$('query');q.oninput=()=>$('results').innerHTML=grid(q.value.trim()?catalog.filter(x=>title(x).toLowerCase().includes(q.value.trim().toLowerCase())):featured);q.oninput();q.focus()}
 function setPhoto(id,i){$('mainPic').src=find(id).pics[i];document.querySelectorAll('.thumbs button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
-function detail(id,i0=0){let x=find(id);$('inside').innerHTML=`<div class="detail"><div><img id="mainPic" src="${x.pics[i0]}" alt="${title(x)}"><div class="thumbs">${x.pics.length>1?x.pics.map((p,i)=>`<button aria-label="Photo ${i+1}" aria-pressed="${i===i0}" onclick="setPhoto(${id},${i})"><img alt="" src="${p}"></button>`).join(''):''}</div></div><article><h2>${title(x)}</h2>${price(x)}<p id="description"></p><p class="notice">Checkout on Somoud is in AUD. Final prices and availability are confirmed there.</p><a class="cta dark" href="${x.url}">Shop on Somoud</a></article></div>`;let t=document.createElement('textarea');t.innerHTML=x.desc;$('description').textContent=t.value;openPanel()}
+function detail(id,i0=0){let x=find(id);$('inside').innerHTML=`<div class="detail"><div><img id="mainPic" src="${x.pics[i0]}" alt="${title(x)}"><div class="thumbs">${x.pics.length>1?x.pics.map((p,i)=>`<button aria-label="Photo ${i+1}" aria-pressed="${i===i0}" onclick="setPhoto(${id},${i})"><img alt="" src="${p}"></button>`).join(''):''}</div></div><article><h2>${title(x)}</h2>${price(x)}<p id="description"></p><div id="bagActions"></div></article></div>`;let t=document.createElement('textarea');t.innerHTML=x.desc;$('description').textContent=t.value;buyOptions(x);openPanel()}
 function homePage(){section='Featured Products';closeMenus();render();window.scrollTo(0,0)}
 document.querySelector('header .logo').parentElement.onclick=e=>{e.preventDefault();homePage()}
 window.addEventListener('orientationchange',()=>{if(modal.open&&$('mobileLinks')&&innerWidth>600)modal.close();closeMenus()})

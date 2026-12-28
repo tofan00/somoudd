@@ -3,13 +3,13 @@
 <body><div class="announcement"><b>Worldwide delivery</b> <span>✦</span> Made with love by Palestinian refugees from Tulkarm Camp</div>
 <header><button aria-label="Menu" class="mobile" onclick="showMenu()" data-icon="menu"></button><a href="./"><img class="logo" src="logo.png" alt="Somoud"></a>
 <nav aria-label="Shop categories"></nav>
-<div class="tools"><button class="market" onclick="chooseMarket()"></button><button aria-label="Search" onclick="searchSite()" data-icon="search"></button><button aria-label="Wishlist" data-icon="heart" onclick="saved()"></button><a aria-label="Shopping bag on Somoud" data-icon="bag" href="https://somoud.shop/index.php/cart/"></a></div></header>
+<div class="tools"><button class="market" onclick="chooseMarket()"></button><button aria-label="Search" onclick="searchSite()" data-icon="search"></button><button aria-label="Wishlist" data-icon="heart" onclick="saved()"></button><button id="bagBtn" aria-label="Shopping bag" data-icon="bag" onclick="showBag()"></button></div></header>
 <main><section class="hero"><div class="copy"><small>Palestine Collection</small><h1>Somoud Hoodie</h1><button class="cta" id="buy">Shop Now</button></div><div class="dots"></div></section>
 <section id="products"><div class="row"><h2 id="heading" tabindex="-1">Featured Products</h2><button id="all" onclick="shop('All')">View All</button></div><div id="filters"></div><div class="grid" id="cards"></div><button class="cta dark" id="more" onclick="shop('All')">Shop All Products</button></section>
-<section id="story"><img src="story.png" loading="lazy" alt="Palestinian woman holding a key"><div><small>Our Story</small><h2>Somoud means resilience.</h2><p>We work with local community institutions in Palestine to bring handmade pieces to people around the world. Each piece tells a story about Palestinian culture, history and the people who keep these traditions alive.</p><a class="cta" href="https://somoud.shop/index.php/about-us/">About Somoud</a></div></section></main>
-<footer><img src="logo.png" alt="Somoud"><a href="https://somoud.shop/index.php/contact-us/">Contact Us</a><a href="https://somoud.shop/index.php/my-account/">My Account</a><a href="https://somoud.shop/index.php/refund_returns/">Returns</a><a href="https://somoud.shop/index.php/faqs/">FAQs</a><button class="market" onclick="chooseMarket()"></button></footer>
+<section id="story"><img src="story.png" loading="lazy" alt="Palestinian woman holding a key"><div><small>Our Story</small><h2>Somoud means resilience.</h2><p>We work with local community institutions in Palestine to bring handmade pieces to people around the world. Each piece tells a story about Palestinian culture, history and the people who keep these traditions alive.</p><button class="cta" onclick="shop('Tatreez')">Explore Tatreez</button></div></section></main>
+<footer><img src="logo.png" alt="Somoud"><button onclick="shop('All')">All products</button><a href="#story">Our story</a><button onclick="saved()">Wishlist</button><button onclick="showBag()">Shopping bag</button><button class="market" onclick="chooseMarket()"></button></footer>
 <dialog><button class="close" aria-label="Close" onclick="modal.close()" data-icon="close"></button><div id="inside"></div></dialog>
-<script src="catalog.js"></script><script src="prices.js"></script><script src="app.js"></script></body></html>
+<script src="catalog.js"></script><script src="prices.js"></script><script src="app.js"></script><script src="bag.js"></script></body></html>
 
 
 
