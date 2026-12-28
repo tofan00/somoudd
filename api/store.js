@@ -1,3 +1,4 @@
+const {payments,settings}=require('../lib/payments')
 const {Pool}=require('pg')
 const crypto=require('node:crypto')
 const {original,available,update,token}=require('../lib/catalog')
@@ -16,11 +17,12 @@ function database(){
 const initial={items:original,revision:0}
 const ok={ok:true}
 async function dispatch(db,action,v,sid,photo){
+ if(['options','checkout','verify','lahza-hook'].includes(action))return payments(db,action,v,initial)
  const result=await db.query('select value from somoud.store where id=1'+(action==='catalog'||action==='shop'?'':' for update'))
  const state=result.rows[0].value
  const data=state.data||initial
  const now=Date.now(),acc=state.account
- const logged=!!sid&&state.sessions?.[digest(sid)]>now
+ const logged=!!acc&&!!sid&&state.sessions?.[digest(sid)]>now
  const mail=!!(env.RESEND_API_KEY&&env.SOMOUD_FROM)
  const email=typeof v.email==='string'?v.email.trim().toLowerCase():''
  const valid=typeof v.password==='string'&&v.password.length>=12&&v.password.length<=128
@@ -68,7 +70,7 @@ async function dispatch(db,action,v,sid,photo){
  }
  if(action==='reset'){
   const p=state.reset
-  if(!p||p.end<=now||!acc)return [422,{}]
+  if(!p||p.end<=now||!acc||typeof v.pin!=='string'||v.pin.length>12)return [422,{}]
   if(!valid||email!==acc.email||!equal(hash(String(v.pin),acc.salt),p.value)){
    if(--p.left<=0)delete state.reset
    return persist(422)
@@ -81,6 +83,15 @@ async function dispatch(db,action,v,sid,photo){
  }
  if(!logged)return [401,{}]
  if(action==='logout'){delete state.sessions[digest(sid)];return persist(200,'')}
+ if(action==='orders'){
+  const offset=Number.isSafeInteger(v.offset)&&v.offset>0?v.offset:0
+  const list=await db.query("select ref,created,mode,provider,amount,details,status from somoud.orders order by created desc limit 25 offset $1",[offset])
+  return [200,{orders:list.rows,mode:settings().mode}]
+ }
+ if(action==='ship'){
+  const r=await db.query("update somoud.orders set status='shipped' where status='paid' and mode='live' and ref=$1",[v.ref])
+  return [r.rowCount===1?200:409,{}]
+ }
  if(action==='save'){
   if(data.revision!==v.revision)return [409,{}]
   state.data=await update(v,data,db)
@@ -97,11 +108,17 @@ module.exports=async(req,res)=>{
   res.statusCode=status
   res.end(mime?value:JSON.stringify(value))
  }
- const get=['catalog','shop','image'].includes(action)
- if(!get&&!['login','logout','save','forgot','reset'].includes(action))return send([404,{}])
+ const get=['catalog','shop','image','options'].includes(action)
+ if(!get&&!['login','logout','save','forgot','reset','checkout','verify','orders','ship','lahza-hook'].includes(action))return send([404,{}])
  if(req.method!==(get?'GET':'POST'))return send([405,{}])
- if(!get&&(req.headers.origin!=='https://'+req.headers.host||req.headers['content-type']!=='application/json'))return send([403,{}])
- if(!env.POSTGRES_URL&&!env.DATABASE_URL)return send(action==='catalog'?[200,'const catalog='+JSON.stringify(original),'application/javascript']:[503,{}])
+ if(action==='lahza-hook'){
+  const sig=req.headers['x-lahza-signature'],secret=env['LAHZA_'+String(env.PAYMENT_MODE).toUpperCase()+'_SECRET']
+  if(!secret||typeof sig!=='string'||!req.rawBody||!equal(sig,crypto.createHmac('sha256',secret).update(req.rawBody).digest('hex')))return send([403,{}])
+  if(req.body?.event!=='charge.success')return send([200,ok])
+ }
+ if(action==='checkout'&&(!env.STORE_ORIGIN||req.headers.origin!==env.STORE_ORIGIN))return send([403,{}])
+ if(!get&&action!=='lahza-hook'&&(req.headers.origin!=='https://'+req.headers.host||req.headers['content-type']!=='application/json'))return send([403,{}])
+ if(!env.POSTGRES_URL&&!env.DATABASE_URL)return send(action==='options'?[200,{mode:'off',methods:[],fees:{}}]:action==='catalog'?[200,'const catalog='+JSON.stringify(original),'application/javascript']:[503,{}])
  let db
  try{
   const sid=req.headers.cookie?.match(/(?:^|; )__Host-somoud=([a-f0-9]{64})/)?.[1]
@@ -112,7 +129,7 @@ module.exports=async(req,res)=>{
   return send(reply)
  }catch(e){
   if(db)await db.query('rollback').catch(()=>{})
-  console.error('Somoud API',e.code||e.name)
+  if(e.message!=='bad data')console.error('Somoud API',e.code||e.name)
   return send([e.message==='bad data'||e instanceof TypeError?400:503,{}])
  }finally{db?.release()}
 }
