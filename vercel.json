@@ -1,17 +1,45 @@
 {
- "framework":null,
- "outputDirectory":"public",
- "rewrites":[
-  {"source":"/admin","destination":"/admin.html"},
-  {"source":"/catalog.js","destination":"/api/store?action=catalog"},
-  {"source":"/:photo(upload-[a-f0-9]+[.][a-z]+)","destination":"/api/store?action=image&photo=:photo"},
-  {"source":"/api/:operation(shop|login|logout|forgot|reset|save)","destination":"/api/store?action=:operation"}
- ],
- "headers":[{"source":"/(.*)","headers":[
-  {"key":"X-Content-Type-Options","value":"nosniff"},
-  {"key":"X-Frame-Options","value":"DENY"},
-  {"key":"Referrer-Policy","value":"no-referrer"},
-  {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"}
- ]}]
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/catalog.js",
+      "destination": "/api/store?action=catalog"
+    },
+    {
+      "source": "/:photo(upload-[a-f0-9]+[.][a-z]+)",
+      "destination": "/api/store?action=image&photo=:photo"
+    },
+    {
+      "source": "/api/:operation(shop|login|logout|forgot|reset|save|orders|ship|options|checkout|verify)",
+      "destination": "/api/store?action=:operation"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+        }
+      ]
+    }
+  ]
 }
-
