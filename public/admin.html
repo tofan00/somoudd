@@ -4,6 +4,11 @@
 #mail{background:white;padding:14px 18px;margin-top:18px;border-radius:8px}summary{cursor:pointer;font-weight:bold;color:#364528}#mail form,#verify{display:grid;gap:14px;margin-top:15px;max-width:520px}#mail a{text-decoration:underline}#feedback,#delivery{color:#803126;font-size:14px}#forgot{background:none;color:#803126;text-decoration:underline;padding:4px}#pin,#linkPin{letter-spacing:.4em;text-align:center}#purchases{background:white;padding:16px;border-radius:8px;margin-block:16px}#orders article{border-block-start:1px solid #ddd;padding:16px 0;overflow-wrap:anywhere}#orders p{white-space:pre-line}#orders button{font-size:14px}</style>
 <header><img src="/logo.png" alt="صمود"><a href="/" target="_blank" rel="noopener">عرض المتجر ↗</a><button hidden id="exit">خروج</button></header>
 <main>
+<section id="waiting" role="status" style="max-width:460px;margin:10vh auto;background:white;padding:32px;border-top:5px solid #973e30">
+<h1>إدارة صمود</h1>
+<p id="waitingText" style="margin:12px 0">جارٍ التحقق من اتصال لوحة الإدارة…</p>
+<button type="button" hidden id="retry">إعادة المحاولة</button>
+</section>
 <form id="login" hidden autocomplete="on"><h1>إدارة صمود</h1><p id="hint"></p><label id="setup" hidden>رمز التهيئة من إعدادات الاستضافة<input id="code" dir="ltr" autocomplete="off"></label><label>البريد الإلكتروني<input id="email" name="email" dir="ltr" type="email" required maxlength="254" placeholder="name@example.com" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>كلمة المرور<input name="password" id="pw" dir="ltr" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label><button id="enter">تسجيل الدخول</button><button type="button" id="forgot" hidden>نسيت كلمة المرور؟</button><span class="error" id="warning" role="alert"></span></form>
 <form id="recover" hidden>
 <h2>استعادة كلمة المرور</h2>
@@ -132,6 +137,20 @@ $('recover').onsubmit=e=>{
   $('recipient').readOnly=$('requestPin').hidden=$('requestPin').disabled=$('pin').required=$('newPw').required=false;$('verify').hidden=true;$('pw').focus()
  })
 }
-</script><script src="orders.js"></script><script>load().catch(()=>{document.querySelector('main').textContent='تعذّر تحميل لوحة الإدارة. تحقّق من اتصال Supabase وإعدادات التهيئة في الاستضافة.'})</script></html>
+</script><script src="orders.js"></script><script>
+async function startAdmin(){
+ $('retry').hidden=true
+ $('waitingText').textContent='جارٍ التحقق من اتصال لوحة الإدارة…'
+ try{
+  await load()
+  $('waiting').hidden=true
+ }catch{
+  $('waitingText').textContent=navigator.onLine?'تسجيل الدخول غير متاح حاليًا. إذا كنت تفتح اللوحة لأول مرة، تأكد من اكتمال ربط قاعدة البيانات وإعداد رمز التهيئة في الاستضافة.':'انقطع اتصال الإنترنت. تأكد من اتصالك ثم أعد المحاولة.'
+  $('retry').hidden=false
+ }
+}
+$('retry').onclick=startAdmin
+startAdmin()
+</script></html>
 
 
